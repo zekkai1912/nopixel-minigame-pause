@@ -475,4 +475,4 @@ body.game-paused .pause-control{z-index:30;pointer-events:auto}
   .pause-control{top:8px;right:8px;padding:8px 12px}
 }
 
-.audio-enable{position:fixed;top:18px;left:18px;z-index:31;padding:10px 16px;background:#2e4561;color:#fff;border:1px solid #91a7c2;cursor:pointer;font-size:14px}.audio-enable:disabled{opacity:.7;cursor:default}
+
