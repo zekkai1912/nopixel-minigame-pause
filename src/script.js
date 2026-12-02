@@ -1,6 +1,6 @@
 "use strict";
 let tryAgainAvailable = false;
-import { $, delay, playSound, pauseGame, resumeGame, isPaused } from './helpers.js';
+import { $, delay, playSound, pauseGame, resumeGame, isPaused, unlockAudio } from './helpers.js';
 import { doPuzzle } from './puzzle-handler.js';
 import { trMisc as tr } from './translator.js';
 
@@ -45,6 +45,11 @@ function setInformationText(text) {
 const overlay = $('#overlay');
 $('#help-on').addEventListener('click',()=>overlay.style.display='block');
 $('#overlay').addEventListener('click',()=>overlay.style.display='none');
+$('#audio-enable').addEventListener('click',()=>{
+  unlockAudio();
+  $('#audio-enable').textContent = '♪ 音声を有効化しました';
+  $('#audio-enable').disabled = true;
+});
 $('#pause-control').addEventListener('click',()=>{
   if (isPaused()) {
     resumeGame();
