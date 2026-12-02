@@ -1,6 +1,20 @@
 const $ = name => document.querySelector(name);
 let gamePaused = false;
 const activeSounds = new Set();
+let audioUnlocked = false;
+
+function tryPlay(sound) {
+  if (gamePaused) { sound.dataset.pendingPlay = '1'; return; }
+  sound.play().then(() => { delete sound.dataset.pendingPlay; }).catch(() => { sound.dataset.pendingPlay = '1'; });
+}
+
+// Browsers block autoplay until the visitor interacts with the page.
+document.addEventListener('pointerdown', () => {
+  audioUnlocked = true;
+  activeSounds.forEach(sound => {
+    if (sound.dataset.pendingPlay === '1') tryPlay(sound);
+  });
+}, { once: true, capture: true });
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const delay = async seconds => {
@@ -28,7 +42,7 @@ function resumeGame() {
   gamePaused = false;
   document.body.classList.remove('game-paused');
   document.getAnimations().forEach(animation => { try { animation.play(); } catch {} });
-  activeSounds.forEach(sound => { try { if (sound.dataset.wasPlaying === '1') sound.play().catch(()=>{}); delete sound.dataset.wasPlaying; } catch {} });
+  activeSounds.forEach(sound => { try { if (sound.dataset.wasPlaying === '1' || sound.dataset.pendingPlay === '1') tryPlay(sound); delete sound.dataset.wasPlaying; } catch {} });
   document.dispatchEvent(new Event('gameresume'));
 }
 function isPaused() { return gamePaused; }
@@ -44,7 +58,7 @@ function playSound(name, volume) {
   sound.volume = volume || 0.15;
   activeSounds.add(sound);
   sound.addEventListener('ended', () => activeSounds.delete(sound), {once:true});
-  sound.play().catch(()=>{});
+  tryPlay(sound);
   if (gamePaused) sound.pause();
   return sound;
 }
