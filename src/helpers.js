@@ -35,6 +35,11 @@ function resumeGame() {
   });
 }
 function isPaused() { return gamePaused; }
+function unlockAudio() {
+  activeSounds.forEach(sound => {
+    try { sound.play().catch(()=>{}); } catch {}
+  });
+}
 
 function randomInt(max) { return Math.floor(Math.random() * Math.floor(max)); }
 const sample = arr => arr[randomInt(arr.length)];
@@ -48,4 +53,4 @@ function playSound(name, volume) {
   if (gamePaused) sound.pause();
   return sound;
 }
-export { $, delay, randomInt, sample, shuffleArray, playSound, pauseGame, resumeGame, isPaused };
+export { $, delay, randomInt, sample, shuffleArray, playSound, pauseGame, resumeGame, isPaused, unlockAudio };
