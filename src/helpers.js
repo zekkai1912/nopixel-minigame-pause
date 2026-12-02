@@ -8,13 +8,16 @@ function tryPlay(sound) {
   sound.play().then(() => { delete sound.dataset.pendingPlay; }).catch(() => { sound.dataset.pendingPlay = '1'; });
 }
 
-// Browsers block autoplay until the visitor interacts with the page.
-document.addEventListener('pointerdown', () => {
+// Retry blocked audio on every real user gesture. The first gesture can happen
+// before the metronome is created, so a one-shot listener is not sufficient.
+function unlockAudio() {
   audioUnlocked = true;
   activeSounds.forEach(sound => {
     if (sound.dataset.pendingPlay === '1') tryPlay(sound);
   });
-}, { once: true, capture: true });
+}
+document.addEventListener('pointerdown', unlockAudio, true);
+document.addEventListener('keydown', unlockAudio, true);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const delay = async seconds => {
@@ -58,6 +61,7 @@ function playSound(name, volume) {
   sound.volume = volume || 0.15;
   activeSounds.add(sound);
   sound.addEventListener('ended', () => activeSounds.delete(sound), {once:true});
+  // If the page has already received a user gesture, play new sounds normally.
   tryPlay(sound);
   if (gamePaused) sound.pause();
   return sound;
