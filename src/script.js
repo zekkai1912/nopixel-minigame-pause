@@ -45,11 +45,17 @@ function setInformationText(text) {
 const overlay = $('#overlay');
 $('#help-on').addEventListener('click',()=>overlay.style.display='block');
 $('#overlay').addEventListener('click',()=>overlay.style.display='none');
-$('#audio-enable').addEventListener('click',()=>{
+// Browsers block autoplay until the visitor interacts with the page.
+let audioUnlocked = false;
+function enableAudioOnFirstInteraction() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
   unlockAudio();
-  $('#audio-enable').textContent = '♪ 音声を有効化しました';
-  $('#audio-enable').disabled = true;
-});
+  window.removeEventListener('pointerdown', enableAudioOnFirstInteraction);
+  window.removeEventListener('keydown', enableAudioOnFirstInteraction);
+}
+window.addEventListener('pointerdown', enableAudioOnFirstInteraction);
+window.addEventListener('keydown', enableAudioOnFirstInteraction);
 $('#pause-control').addEventListener('click',()=>{
   if (isPaused()) {
     resumeGame();
