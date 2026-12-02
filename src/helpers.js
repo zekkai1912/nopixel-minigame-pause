@@ -36,8 +36,15 @@ function resumeGame() {
 }
 function isPaused() { return gamePaused; }
 function unlockAudio() {
+  // Play a fresh test sound directly inside the user's click gesture.
+  // This reliably unlocks browser audio even if the startup sound was blocked.
+  const testSound = new Audio('https://raw.githubusercontent.com/Jesper-Hustad/NoPixel-minigame/main/assets/dialing.mp3');
+  testSound.volume = 0.25;
+  testSound.play().catch(error => console.warn('Audio test could not play:', error));
   activeSounds.forEach(sound => {
-    try { sound.play().catch(()=>{}); } catch {}
+    try {
+      if (sound.paused && !sound.ended) sound.play().catch(error => console.warn('Audio resume failed:', error));
+    } catch {}
   });
 }
 
