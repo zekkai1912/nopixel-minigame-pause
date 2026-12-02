@@ -16,14 +16,17 @@ const delay = async seconds => {
 
 function pauseGame() {
   if (gamePaused) return;
+  activeSounds.forEach(sound => { sound.dataset.wasPlaying = sound.paused ? '0' : '1'; });
   gamePaused = true;
+  document.body.classList.add('game-paused');
   document.getAnimations().forEach(animation => { try { animation.pause(); } catch {} });
-  activeSounds.forEach(sound => { try { if (!sound.paused) sound.pause(); } catch {} });
+  activeSounds.forEach(sound => { try { sound.pause(); } catch {} });
   document.dispatchEvent(new Event('gamepause'));
 }
 function resumeGame() {
   if (!gamePaused) return;
   gamePaused = false;
+  document.body.classList.remove('game-paused');
   document.getAnimations().forEach(animation => { try { animation.play(); } catch {} });
   activeSounds.forEach(sound => { try { if (sound.dataset.wasPlaying === '1') sound.play().catch(()=>{}); delete sound.dataset.wasPlaying; } catch {} });
   document.dispatchEvent(new Event('gameresume'));
